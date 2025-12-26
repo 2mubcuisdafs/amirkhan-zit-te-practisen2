@@ -1,0 +1,236 @@
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SimpleGUI"
+screenGui.Parent = playerGui
+
+
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0.5, -100, 0.5, -50)
+frame.BackgroundColor3 = Color3.new(0.2, 0.2, 0.2)
+frame.BorderSizePixel = 2
+frame.BorderColor3 = Color3.new(1, 1, 1)
+frame.Parent = screenGui
+
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Name = "MessageLabel"
+textLabel.Size = UDim2.new(0.75, -30,0, 40)
+textLabel.Position = UDim2.new(0, 40,0, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "AMIRKHAN2.0"
+textLabel.TextColor3 = Color3.new(1, 1, 1)
+textLabel.TextScaled = true
+textLabel.Font = Enum.Font.ArimoBold
+textLabel.Parent = frame
+
+-- Create TextBox
+local textBox = Instance.new("TextBox")
+textBox.Name = "InputTextBox"
+textBox.Size = UDim2.new(1, -30,0, 30)
+textBox.Position = UDim2.new(0, 10,0, 40)
+textBox.BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)
+textBox.BorderSizePixel = 1
+textBox.BorderColor3 = Color3.new(0.5, 0.5, 0.5)
+textBox.Text = ""
+textBox.PlaceholderText = "Enter password..."
+textBox.TextColor3 = Color3.new(1, 1, 1)
+textBox.PlaceholderColor3 = Color3.new(0.7, 0.7, 0.7)
+textBox.Font = Enum.Font.SourceSans
+textBox.TextSize = 14
+textBox.Parent = frame
+
+-- Password to check (you can adjust this)
+local CORRECT_PASSWORD = "DAGESTAN"
+
+-- TextBox functionality
+textBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed and textBox.Text == CORRECT_PASSWORD then
+		-- Destroy the original frame
+		frame:Destroy()
+		
+		-- Create new frame
+		local newFrame = Instance.new("Frame")
+		newFrame.Name = "SuccessFrame"
+		newFrame.Size = UDim2.new(0, 250, 0, 100)
+		newFrame.Position = UDim2.new(0.5, -125, 0.5, -50)
+		newFrame.BackgroundColor3 = Color3.new(0.196078, 0.196078, 0.196078)
+		newFrame.BorderSizePixel = 2
+		newFrame.BorderColor3 = Color3.new(1, 1, 1)
+		newFrame.Parent = screenGui
+		
+		-- Create success text label
+		local successLabel = Instance.new("TextLabel")
+		successLabel.Name = "SuccessLabel"
+		successLabel.Size = UDim2.new(1, -10, 1, -10)
+		successLabel.Position = UDim2.new(0, 5, 0, 5)
+		successLabel.BackgroundTransparency = 1
+		successLabel.Text = "EWA"
+		successLabel.TextColor3 = Color3.new(1, 1, 1)
+		successLabel.TextScaled = true
+		successLabel.Font = Enum.Font.SourceSansBold
+		successLabel.TextWrapped = true
+		successLabel.Parent = newFrame
+		
+		-- Make the new frame draggable too
+		local newDragging = false
+		local newDragStart = nil
+		local newStartPos = nil
+		
+		newFrame.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				newDragging = true
+				newDragStart = input.Position
+				newStartPos = newFrame.Position
+				input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then
+						newDragging = false
+					end
+				end)
+			end
+		end)
+		
+		newFrame.InputChanged:Connect(function(input)
+			if newDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+				local delta = input.Position - newDragStart
+				newFrame.Position = UDim2.new(
+					newStartPos.X.Scale,
+					newStartPos.X.Offset + delta.X,
+					newStartPos.Y.Scale,
+					newStartPos.Y.Offset + delta.Y
+				)
+			end
+		end)
+	end
+end)
+
+
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -30, 0, 0)
+closeButton.BackgroundColor3 = Color3.new(0.8, 0.2, 0.2)
+closeButton.BorderSizePixel = 0
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.TextScaled = true
+closeButton.Font = Enum.Font.SourceSansBold
+closeButton.Parent = frame
+
+
+closeButton.MouseButton1Click:Connect(function()
+	screenGui.Enabled = false
+end)
+
+
+-- Create Help Button
+local helpButton = Instance.new("TextButton")
+helpButton.Name = "HelpButton"
+helpButton.Size = UDim2.new(0, 30, 0, 30)
+helpButton.Position = UDim2.new(0, 0, 0, 0)
+helpButton.BackgroundColor3 = Color3.new(0.2, 0.6, 0.8)
+helpButton.BorderSizePixel = 0
+helpButton.Text = "?"
+helpButton.TextColor3 = Color3.new(1, 1, 1)
+helpButton.TextScaled = true
+helpButton.Font = Enum.Font.SourceSansBold
+helpButton.Parent = frame
+
+-- Create Help Frame (initially hidden)
+local helpFrame = Instance.new("Frame")
+helpFrame.Name = "HelpFrame"
+helpFrame.Size = UDim2.new(0, 150, 0, 80)
+helpFrame.Position = UDim2.new(0, -160, 0, -90)
+helpFrame.BackgroundColor3 = Color3.new(0.3, 0.3, 0.3)
+helpFrame.BorderSizePixel = 1
+helpFrame.BorderColor3 = Color3.new(1, 1, 1)
+helpFrame.Visible = false
+helpFrame.Parent = frame
+
+-- Create Help TextLabel
+local helpLabel = Instance.new("TextLabel")
+helpLabel.Name = "HelpLabel"
+helpLabel.Size = UDim2.new(1, -10, 1, -10)
+helpLabel.Position = UDim2.new(0, 5, 0, 5)
+helpLabel.BackgroundTransparency = 1
+helpLabel.Text = "ayoubsken en ameersken zijn de friendsken"
+helpLabel.TextColor3 = Color3.new(1, 1, 1)
+helpLabel.TextScaled = true
+helpLabel.Font = Enum.Font.SourceSans
+helpLabel.TextWrapped = true
+helpLabel.Parent = helpFrame
+
+-- Tweening variables
+local TweenService = game:GetService("TweenService")
+local helpOpen = false
+
+-- Tween info
+local tweenInfo = TweenInfo.new(
+	0.3, -- Time
+	Enum.EasingStyle.Quad, -- EasingStyle
+	Enum.EasingDirection.Out -- EasingDirection
+)
+
+-- Help button functionality
+helpButton.MouseButton1Click:Connect(function()
+	helpOpen = not helpOpen
+	
+	if helpOpen then
+		-- Show and tween in
+		helpFrame.Visible = true
+		local tweenIn = TweenService:Create(helpFrame, tweenInfo, {
+			Position = UDim2.new(0, -160, 0, 0)
+		})
+		tweenIn:Play()
+	else
+		-- Tween out and hide
+		local tweenOut = TweenService:Create(helpFrame, tweenInfo, {
+			Position = UDim2.new(0, -160, 0, -90)
+		})
+		tweenOut:Play()
+		tweenOut.Completed:Connect(function()
+			if not helpOpen then
+				helpFrame.Visible = false
+			end
+		end)
+	end
+end)
+
+
+local UserInputService = game:GetService("UserInputService")
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
